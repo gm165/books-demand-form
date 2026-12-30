@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books Demand Form — School Entry &amp; Print</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Base typography & official form styling */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, "Segoe UI", Tahoma, sans-serif;
+      background-color: #f1f5f9;
+      color: #000;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* A4 Portrait Paper Preview on Screen */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 16px auto;
+      padding: 10mm;
+      background: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      border-radius: 4px;
+    }
+
+    /* Official crisp black table styling */
+    table.form-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #000;
+    }
+
+    table.form-table th,
+    table.form-table td {
+      border: 1px solid #000;
+      padding: 3px 4px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    table.form-table thead th {
+      background-color: #f3f4f6;
+      font-weight: 700;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    .class-cell {
+      font-weight: 700;
+      text-align: center;
+      background-color: #fafafa;
+      font-size: 10.5px;
+    }
+
+    .jacket-cell {
+      text-align: left;
+      padding-left: 6px !important;
+    }
+
+    .totals-row td {
+      font-weight: 700;
+      background-color: #f3f4f6;
+      font-size: 10.5px;
+      text-align: center;
+    }
+
+    /* Editable inputs inside table & header */
+    .cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-size: 11px;
+      color: #000;
+      padding: 1px 2px;
+      outline: none;
+    }
+
+    .cell-input:focus {
+      background-color: #eff6ff;
+      box-shadow: inset 0 0 0 1px #3b82f6;
+      border-radius: 2px;
+    }
+
+    /* Hide number input spinners for clean print look */
+    .cell-input::-webkit-outer-spin-button,
+    .cell-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .cell-input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .header-input {
+      border: none;
+      border-bottom: 1px solid #000;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #000;
+      padding: 1px 4px;
+      outline: none;
+    }
+
+    .header-input:focus {
+      background-color: #eff6ff;
+    }
+
+    /* Print-specific rules for exact A4 Portrait output */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .a4-page {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      table.form-table thead th,
+      .class-cell,
+      .totals-row td {
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .cell-input,
+      .header-input {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      table.form-table th,
+      table.form-table td {
+        padding: 2.5px 3px;
+      }
+
+      .cell-input {
+        font-size: 10.5px;
+      }
+    }
+
+    /* Mobile horizontal scroll safety wrapper */
+    .preview-wrapper {
+      overflow-x: auto;
+      padding-bottom: 32px;
+    }
+
+    /* Official School Stamp Styling */
+    .stamp-wrapper {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--stamp-color, #1e3a8a);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      user-select: none;
+    }
+
+    .stamp-boxed {
+      border: 2.5px double var(--stamp-color, #1e3a8a);
+      outline: 1px solid var(--stamp-color, #1e3a8a);
+      outline-offset: 2px;
+      border-radius: 4px;
+      padding: 6px 14px;
+      min-width: 215px;
+      max-width: 260px;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.9);
+      line-height: 1.25;
+      transform: rotate(-1.5deg);
+    }
+
+    .stamp-boxed .stamp-designation {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1.2px solid var(--stamp-color, #1e3a8a);
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+
+    .stamp-boxed .stamp-school {
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .stamp-boxed .stamp-location {
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .stamp-circular {
+      width: 118px;
+      height: 118px;
+      transform: rotate(-2deg);
+    }
+
+    .stamp-blank-box {
+      border: 1.5px dashed #64748b;
+      border-radius: 4px;
+      width: 220px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #64748b;
+      text-align: center;
+      padding: 6px;
+    }
+
+    @media print {
+      .stamp-wrapper,
+      .stamp-boxed,
+      .stamp-circular,
+      .stamp-circular svg,
+      .stamp-circular text {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .stamp-blank-box {
+        border-color: #334155 !important;
+        color: #475569 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar (Hidden when Printing) -->
+  <header class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm">
+          BD
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">
+            Books Demand Form — School Entry &amp; Print
+          </h1>
+          <div class="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
+            <span id="save-indicator" class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Auto-saved locally
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Auto-Calculate Toggle -->
+        <button
+          id="btn-auto-calc"
+          type="button"
+          class="px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-500/60 bg-emerald-600/20 text-emerald-200 hover:bg-emerald-600/30 transition cursor-pointer flex items-center gap-1.5"
+          title="Automatically sets Qty. Required = School Enrolment - Retained Through Book Bank"
+        >
+          <span id="auto-calc-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Auto-Calculate Required: <span id="auto-calc-state">ON</span>
+        </button>
+
+        <!-- Clear Numbers -->
+        <button
+          id="btn-clear-numbers"
+          type="button"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition cursor-pointer"
+        >
+          Clear Numbers
+        </button>
+
+        <!-- Reset Default -->
+        <button
+          id="btn-reset-default"
+          type="button"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition cursor-pointer"
+        >
+          Reset to Default Data
+        </button>
+
+        <!-- Print / Save PDF -->
+        <button
+          id="btn-print"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition cursor-pointer flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          </svg>
+          Print / Save as PDF
+        </button>
+
+        <!-- Download Printable HTML Fallback -->
+        <button
+          id="btn-download-html"
+          type="button"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer flex items-center gap-1.5"
+          title="Download a self-contained HTML file with your current entries to open and print in Chrome/Edge"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Download HTML
+        </button>
+      </div>
+    </div>
+    <!-- Inline Tip for Sandboxed Preview Iframes -->
+    <div class="bg-slate-800/90 border-t border-slate-700 px-4 py-1.5 text-center text-[11px] text-slate-300">
+      Tip: If Print does not open in preview, press <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-semibold">Ctrl+P</kbd> (or click <strong class="text-indigo-300">Download HTML</strong> and open it in your browser).
+    </div>
+
+    <!-- Official Stamp Controls Bar (Hidden when Printing) -->
+    <div class="bg-slate-800 border-t border-slate-700/80 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-slate-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Official Stamp:
+          </span>
+
+          <label class="inline-flex items-center gap-1.5 text-slate-300">
+            Designation:
+            <select id="stamp-designation" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500">
+              <option value="Headmaster">Headmaster</option>
+              <option value="Headmistress">Headmistress</option>
+              <option value="Sr. Headmaster">Sr. Headmaster</option>
+              <option value="Sr. Headmistress">Sr. Headmistress</option>
+              <option value="Principal">Principal</option>
+            </select>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 text-slate-300">
+            Style:
+            <select id="stamp-style" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500">
+              <option value="boxed">Boxed Rubber Stamp</option>
+              <option value="circular">Circular Round Seal</option>
+              <option value="blank">Blank Stamp Box Only</option>
+            </select>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 text-slate-300">
+            Ink:
+            <select id="stamp-color" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500">
+              <option value="#1e3a8a">Blue Ink</option>
+              <option value="#111827">Black Ink</option>
+              <option value="#991b1b">Red Ink</option>
+              <option value="#581c87">Purple Ink</option>
+            </select>
+          </label>
+        </div>
+
+        <button
+          id="btn-toggle-stamp"
+          type="button"
+          class="px-2.5 py-1 rounded text-xs font-semibold border border-blue-500/60 bg-blue-600/20 text-blue-200 hover:bg-blue-600/30 transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span id="stamp-toggle-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+          Stamp: <span id="stamp-toggle-state">SHOWN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Document Preview Area -->
+  <main class="preview-wrapper">
+    <!-- ==================== PAGE 1 ==================== -->
+    <section class="a4-page" id="page-1">
+      <!-- Form Title -->
+      <div class="text-center mb-3">
+        <h2 class="text-base font-bold uppercase tracking-wide underline">
+          Books Demand Form
+        </h2>
+      </div>
+
+      <!-- Editable School Header Block -->
+      <div class="mb-3 space-y-2 text-[11.5px]">
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+          <div class="flex items-baseline flex-1 min-w-[260px]">
+            <label for="hdr-school" class="font-bold whitespace-nowrap mr-1.5">School Name:</label>
+            <input id="hdr-school" type="text" class="header-input flex-1" data-header="schoolName" />
+          </div>
+          <div class="flex items-baseline w-[180px]">
+            <label for="hdr-emis" class="font-bold whitespace-nowrap mr-1.5">EMIS Code:</label>
+            <input id="hdr-emis" type="text" class="header-input flex-1 text-center" placeholder="Enter EMIS Code" data-header="emisCode" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+          <div class="flex items-baseline flex-1 min-w-[140px]">
+            <label for="hdr-markaz" class="font-bold whitespace-nowrap mr-1.5">Markaz:</label>
+            <input id="hdr-markaz" type="text" class="header-input flex-1" placeholder="Enter Markaz" data-header="markaz" />
+          </div>
+          <div class="flex items-baseline flex-1 min-w-[140px]">
+            <label for="hdr-tehsil" class="font-bold whitespace-nowrap mr-1.5">Tehsil:</label>
+            <input id="hdr-tehsil" type="text" class="header-input flex-1" placeholder="Enter Tehsil" data-header="tehsil" />
+          </div>
+          <div class="flex items-baseline flex-1 min-w-[140px]">
+            <label for="hdr-district" class="font-bold whitespace-nowrap mr-1.5">District:</label>
+            <input id="hdr-district" type="text" class="header-input flex-1" placeholder="Enter District" data-header="district" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+          <div class="flex items-baseline flex-1 min-w-[260px]">
+            <label for="hdr-person" class="font-bold whitespace-nowrap mr-1.5">Receiving Person:</label>
+            <input id="hdr-person" type="text" class="header-input flex-1" data-header="receivingPerson" />
+          </div>
+          <div class="flex items-baseline w-[180px]">
+            <label for="hdr-date" class="font-bold whitespace-nowrap mr-1.5">Date:</label>
+            <input id="hdr-date" type="text" class="header-input flex-1 text-center" placeholder="____/____/20__" data-header="date" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 1 Table: Kachi to Class 8 -->
+      <table class="form-table" aria-label="Books Demand Form Page 1">
+        <thead>
+          <tr>
+            <th style="width: 14%;">Class</th>
+            <th style="width: 24%;">Jacket Name</th>
+            <th style="width: 12%;">School Enrolment</th>
+            <th style="width: 13%;">Retained Through Book Bank</th>
+            <th style="width: 15%;">Qty. of Books Required from Tehsil Warehouse</th>
+            <th style="width: 11%;">Qty. of Books Issued</th>
+            <th style="width: 11%;">Sign.</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-page-1"></tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="2" style="text-align: right; padding-right: 8px;">Page 1 Total:</td>
+            <td id="p1-total-enrolment">0</td>
+            <td id="p1-total-retained">0</td>
+            <td id="p1-total-required">0</td>
+            <td id="p1-total-issued">0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="mt-2 text-right text-[10px] text-slate-600">
+        Page 1 of 2 (Kachi to Class 8)
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <section class="a4-page page-break" id="page-2">
+      <!-- Page 2 Table: Class 9, Class 10 & Tajweed / Quran -->
+      <table class="form-table" aria-label="Books Demand Form Page 2">
+        <thead>
+          <tr>
+            <th style="width: 14%;">Class</th>
+            <th style="width: 28%;">Jacket Name</th>
+            <th style="width: 11%;">School Enrolment</th>
+            <th style="width: 12%;">Retained Through Book Bank</th>
+            <th style="width: 14%;">Qty. of Books Required from Tehsil Warehouse</th>
+            <th style="width: 10.5%;">Qty. of Books Issued</th>
+            <th style="width: 10.5%;">Sign.</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-page-2"></tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="2" style="text-align: right; padding-right: 8px;">Page 2 Total:</td>
+            <td id="p2-total-enrolment">0</td>
+            <td id="p2-total-retained">0</td>
+            <td id="p2-total-required">0</td>
+            <td id="p2-total-issued">0</td>
+            <td></td>
+          </tr>
+          <tr class="totals-row">
+            <td colspan="2" style="text-align: right; padding-right: 8px;">Grand Total (Pages 1 &amp; 2):</td>
+            <td id="grand-total-enrolment">0</td>
+            <td id="grand-total-retained">0</td>
+            <td id="grand-total-required">0</td>
+            <td id="grand-total-issued">0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="mt-6 flex justify-between items-end text-[11px] px-2">
+        <div class="w-48 text-center">
+          <div class="h-16"></div>
+          <div class="border-t border-black pt-1 font-semibold">Signature of Receiving Person</div>
+          <div class="text-[10px] text-slate-700 mt-1">Date: ___________________</div>
+        </div>
+        <div class="text-[10px] text-slate-600 pb-1">
+          Page 2 of 2 (Class 9, 10 &amp; Quran)
+        </div>
+        <div class="min-w-[230px] text-center flex flex-col items-center">
+          <div id="official-stamp-container" class="mb-2 min-h-[78px] flex items-end justify-center"></div>
+          <div class="w-56 border-t border-black pt-1 font-semibold">Signature &amp; Official Stamp</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Confirmation Modal (Replaces native confirm()) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-5 text-slate-900">
+      <h3 id="modal-title" class="text-base font-bold mb-2">Confirm Action</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button
+          id="modal-cancel"
+          type="button"
+          class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="modal-confirm"
+          type="button"
+          class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "books_demand_form_v1";
+
+      // Default header values matching the user's school
+      const DEFAULT_HEADER = {
+        schoolName: "Govt. High School 175/9-L, Chichawatni",
+        emisCode: "",
+        markaz: "",
+        tehsil: "Chichawatni",
+        district: "Sahiwal",
+        receivingPerson: "",
+        date: ""
+      };
+
+      // Exact Page 1 structure (Kachi to Class 8)
+      const PAGE_1_GROUPS = [
+        {
+          className: "Kachi",
+          rows: [
+            { id: "k_1", jacket: "Primer Step-I", enrolment: "" },
+            { id: "k_2", jacket: "Primer Step-II", enrolment: "" },
+            { id: "k_3", jacket: "Primer Step-III", enrolment: "" }
+          ]
+        },
+        {
+          className: "Class - 1",
+          rows: [
+            { id: "c1_a", jacket: "1-A", enrolment: "30" },
+            { id: "c1_b", jacket: "1-B", enrolment: "30" }
+          ]
+        },
+        {
+          className: "Class - 2",
+          rows: [
+            { id: "c2_a", jacket: "2-A", enrolment: "33" },
+            { id: "c2_b", jacket: "2-B", enrolment: "33" }
+          ]
+        },
+        {
+          className: "Class - 3",
+          rows: [
+            { id: "c3_a", jacket: "3-A", enrolment: "30" },
+            { id: "c3_b", jacket: "3-B", enrolment: "30" }
+          ]
+        },
+        {
+          className: "Class - 4",
+          rows: [
+            { id: "c4_a", jacket: "4-A", enrolment: "30" },
+            { id: "c4_b", jacket: "4-B", enrolment: "30" }
+          ]
+        },
+        {
+          className: "Class - 5",
+          rows: [
+            { id: "c5_a", jacket: "5-A", enrolment: "40" },
+            { id: "c5_b", jacket: "5-B", enrolment: "40" }
+          ]
+        },
+        {
+          className: "Class - 6",
+          rows: [
+            { id: "c6_a", jacket: "6-A", enrolment: "29" },
+            { id: "c6_b", jacket: "6-B (EM)", enrolment: "29" },
+            { id: "c6_c", jacket: "6-C", enrolment: "29" },
+            { id: "c6_comp", jacket: "6-Computer", enrolment: "29" }
+          ]
+        },
+        {
+          className: "Class - 7",
+          rows: [
+            { id: "c7_a", jacket: "7-A", enrolment: "46" },
+            { id: "c7_b", jacket: "7-B (EM)", enrolment: "46" },
+            { id: "c7_c", jacket: "7-C", enrolment: "46" },
+            { id: "c7_comp", jacket: "7-Computer", enrolment: "46" }
+          ]
+        },
+        {
+          className: "Class - 8",
+          rows: [
+            { id: "c8_a", jacket: "8-A", enrolment: "37" },
+            { id: "c8_b", jacket: "8-B (EM)", enrolment: "37" },
+            { id: "c8_c", jacket: "8-C", enrolment: "37" },
+            { id: "c8_comp", jacket: "8-Computer", enrolment: "37" }
+          ]
+        }
+      ];
+
+      // Exact Page 2 structure (Class 9, Class 10 & Quran)
+      const PAGE_2_GROUPS = [
+        {
+          className: "Class-9",
+          rows: [
+            { id: "c9_a", jacket: "9-A", enrolment: "46" },
+            { id: "c9_h", jacket: "9-H (UM)", enrolment: "46" },
+            { id: "c9_bsc", jacket: "9-B Sc. (EM)", enrolment: "46" },
+            { id: "c9_barts", jacket: "9-B Arts (EM)", enrolment: "" },
+            { id: "c9_c", jacket: "9-C (EM)", enrolment: "46" },
+            { id: "c9_d", jacket: "9-D (EM)", enrolment: "46" },
+            { id: "c9_e", jacket: "9-E (EM)", enrolment: "46" },
+            { id: "c9_f", jacket: "9-F (EM)", enrolment: "46" },
+            { id: "c9_gensc", jacket: "9-10 Gen. Sc. (EM)", enrolment: "" },
+            { id: "c9_health", jacket: "Health Sc. (EM)", enrolment: "" },
+            { id: "c9_comm", jacket: "Communication Skill & Professional Growing (EM)", enrolment: "" },
+            { id: "c9_ict", jacket: "Information & Communication Technology (EM)", enrolment: "" },
+            { id: "c9_agri", jacket: "Agricultural Sc. (EM)", enrolment: "" },
+            { id: "c9_fashion", jacket: "Fashion Design (EM)", enrolment: "" },
+            { id: "c9_phy", jacket: "Physics (Tech.) (EM)", enrolment: "" },
+            { id: "c9_chem", jacket: "Chemistry (Tech.) (EM)", enrolment: "" },
+            { id: "c9_bio", jacket: "Bio-Tech (EM)", enrolment: "" },
+            { id: "c9_gstech", jacket: "Gen.Science Tech. (EM)", enrolment: "" },
+            { id: "c9_cs", jacket: "Computer Science & Entrepreneurship Tech (EM)", enrolment: "" }
+          ]
+        },
+        {
+          className: "Class-10",
+          rows: [
+            { id: "c10_a", jacket: "10-A", enrolment: "56" },
+            { id: "c10_h", jacket: "10-H (UM)", enrolment: "56" },
+            { id: "c10_bsc", jacket: "10-B Sc. (EM)", enrolment: "56" },
+            { id: "c10_barts", jacket: "10-B Arts (EM)", enrolment: "" },
+            { id: "c10_c", jacket: "10-C (EM)", enrolment: "56" },
+            { id: "c10_d", jacket: "10-D (EM)", enrolment: "56" },
+            { id: "c10_e", jacket: "10-E (EM)", enrolment: "56" },
+            { id: "c10_f", jacket: "10-F (EM)", enrolment: "56" }
+          ]
+        },
+        {
+          className: "Tajweed / Quran Paras / Translation of Holy Quran",
+          rows: [
+            { id: "q_1", jacket: "Class-1", enrolment: "30" },
+            { id: "q_2", jacket: "Class-2", enrolment: "33" },
+            { id: "q_3", jacket: "Class-3", enrolment: "30" },
+            { id: "q_4", jacket: "Class-4", enrolment: "30" },
+            { id: "q_5", jacket: "Class-5", enrolment: "40" },
+            { id: "q_6", jacket: "Class-6", enrolment: "29" },
+            { id: "q_7", jacket: "Class-7", enrolment: "46" },
+            { id: "q_8", jacket: "Class-8", enrolment: "37" },
+            { id: "q_9", jacket: "Class-9", enrolment: "46" },
+            { id: "q_10", jacket: "Class-10", enrolment: "56" }
+          ]
+        }
+      ];
+
+      function buildDefaultState() {
+        const rows = {};
+        [...PAGE_1_GROUPS, ...PAGE_2_GROUPS].forEach((group) => {
+          group.rows.forEach((r) => {
+            rows[r.id] = {
+              enrolment: r.enrolment,
+              retained: "",
+              required: r.enrolment,
+              issued: "",
+              sign: ""
+            };
+          });
+        });
+        return {
+          autoCalc: true,
+          header: { ...DEFAULT_HEADER },
+          stamp: {
+            visible: true,
+            designation: "Headmaster",
+            style: "boxed",
+            color: "#1e3a8a"
+          },
+          rows
+        };
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return buildDefaultState();
+          const parsed = JSON.parse(saved);
+          const def = buildDefaultState();
+          return {
+            autoCalc: typeof parsed.autoCalc === "boolean" ? parsed.autoCalc : true,
+            header: { ...def.header, ...(parsed.header || {}) },
+            stamp: { ...def.stamp, ...(parsed.stamp || {}) },
+            rows: { ...def.rows, ...(parsed.rows || {}) }
+          };
+        } catch (e) {
+          return buildDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let pendingModalAction = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const indicator = document.getElementById("save-indicator");
+          indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Auto-saved at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function renderHeader() {
+        document.querySelectorAll("[data-header]").forEach((input) => {
+          const key = input.getAttribute("data-header");
+          input.value = state.header[key] || "";
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderStamp() {
+        const container = document.getElementById("official-stamp-container");
+        const toggleBtn = document.getElementById("btn-toggle-stamp");
+        const toggleDot = document.getElementById("stamp-toggle-dot");
+        const toggleState = document.getElementById("stamp-toggle-state");
+
+        // Sync toolbar dropdowns
+        document.getElementById("stamp-designation").value = state.stamp.designation;
+        document.getElementById("stamp-style").value = state.stamp.style;
+        document.getElementById("stamp-color").value = state.stamp.color;
+
+        if (state.stamp.visible) {
+          toggleState.textContent = "SHOWN";
+          toggleDot.className = "w-2 h-2 rounded-full bg-blue-400";
+          toggleBtn.className = "px-2.5 py-1 rounded text-xs font-semibold border border-blue-500/60 bg-blue-600/20 text-blue-200 hover:bg-blue-600/30 transition cursor-pointer flex items-center gap-1.5";
+        } else {
+          toggleState.textContent = "HIDDEN";
+          toggleDot.className = "w-2 h-2 rounded-full bg-slate-400";
+          toggleBtn.className = "px-2.5 py-1 rounded text-xs font-semibold border border-slate-500/60 bg-slate-700/50 text-slate-300 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5";
+          container.innerHTML = `<div class="h-16"></div>`;
+          return;
+        }
+
+        const school = (state.header.schoolName || "Govt. High School 175/9-L, Chichawatni").trim();
+        const tehsil = (state.header.tehsil || "Chichawatni").trim();
+        const district = (state.header.district || "Sahiwal").trim();
+        const locationText = `Tehsil: ${tehsil}, Distt. ${district}`;
+        const designation = state.stamp.designation || "Headmaster";
+        const color = state.stamp.color || "#1e3a8a";
+
+        if (state.stamp.style === "blank") {
+          container.innerHTML = `
+            <div class="stamp-blank-box">
+              Physical Wet-Ink Official Stamp &amp; Signature Area<br>(${escapeHtml(designation)})
+            </div>
+          `;
+          return;
+        }
+
+        if (state.stamp.style === "circular") {
+          const safeSchool = escapeHtml(school.toUpperCase());
+          const safeLoc = escapeHtml(`${tehsil.toUpperCase()} • ${district.toUpperCase()}`);
+          const safeDesig = escapeHtml(designation.toUpperCase());
+          container.innerHTML = `
+            <div class="stamp-wrapper stamp-circular" style="--stamp-color: ${color};">
+              <svg viewBox="0 0 140 140" width="118" height="118" aria-label="Official Circular School Stamp">
+                <defs>
+                  <path id="stamp-top-arc" d="M 18,70 A 52,52 0 1,1 122,70" />
+                  <path id="stamp-bottom-arc" d="M 122,74 A 52,52 0 0,1 18,74" />
+                </defs>
+                <circle cx="70" cy="70" r="65" fill="none" stroke="${color}" stroke-width="2.5" />
+                <circle cx="70" cy="70" r="60" fill="none" stroke="${color}" stroke-width="1" />
+                <circle cx="70" cy="70" r="41" fill="none" stroke="${color}" stroke-width="1" />
+                <text font-size="7.2" font-weight="800" fill="${color}" letter-spacing="0.4">
+                  <textPath href="#stamp-top-arc" startOffset="50%" text-anchor="middle">${safeSchool}</textPath>
+                </text>
+                <text font-size="7.2" font-weight="700" fill="${color}" letter-spacing="0.5">
+                  <textPath href="#stamp-bottom-arc" startOffset="50%" text-anchor="middle">${safeLoc}</textPath>
+                </text>
+                <line x1="34" y1="59" x2="106" y2="59" stroke="${color}" stroke-width="0.9" />
+                <text x="70" y="72.5" font-size="8.2" font-weight="900" fill="${color}" text-anchor="middle" letter-spacing="0.3">${safeDesig}</text>
+                <line x1="34" y1="79" x2="106" y2="79" stroke="${color}" stroke-width="0.9" />
+                <text x="70" y="90" font-size="6.2" font-weight="700" fill="${color}" text-anchor="middle">GOVT. OF PUNJAB</text>
+              </svg>
+            </div>
+          `;
+          return;
+        }
+
+        // Default: Boxed Rubber Stamp
+        container.innerHTML = `
+          <div class="stamp-wrapper" style="--stamp-color: ${color};">
+            <div class="stamp-boxed">
+              <div class="stamp-designation">${escapeHtml(designation)}</div>
+              <div class="stamp-school">${escapeHtml(school)}</div>
+              <div class="stamp-location">${escapeHtml(locationText)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGroupTable(tbodyId, groups) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = "";
+
+        groups.forEach((group) => {
+          group.rows.forEach((r, idx) => {
+            const tr = document.createElement("tr");
+
+            if (idx === 0) {
+              const tdClass = document.createElement("td");
+              tdClass.className = "class-cell";
+              tdClass.rowSpan = group.rows.length;
+              tdClass.textContent = group.className;
+              tr.appendChild(tdClass);
+            }
+
+            const tdJacket = document.createElement("td");
+            tdJacket.className = "jacket-cell";
+            tdJacket.textContent = r.jacket;
+            tr.appendChild(tdJacket);
+
+            const fields = [
+              { key: "enrolment", type: "number" },
+              { key: "retained", type: "number" },
+              { key: "required", type: "number" },
+              { key: "issued", type: "number" },
+              { key: "sign", type: "text" }
+            ];
+
+            const rowData = state.rows[r.id] || {
+              enrolment: "",
+              retained: "",
+              required: "",
+              issued: "",
+              sign: ""
+            };
+
+            fields.forEach((f) => {
+              const td = document.createElement("td");
+              const input = document.createElement("input");
+              input.type = f.type;
+              input.className = "cell-input";
+              if (f.type === "number") input.min = "0";
+              input.value = rowData[f.key] ?? "";
+              input.setAttribute("data-row-id", r.id);
+              input.setAttribute("data-field", f.key);
+              input.setAttribute("aria-label", `${group.className} ${r.jacket} ${f.key}`);
+
+              input.addEventListener("input", handleCellInput);
+              td.appendChild(input);
+              tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      function handleCellInput(e) {
+        const rowId = e.target.getAttribute("data-row-id");
+        const field = e.target.getAttribute("data-field");
+        const val = e.target.value;
+
+        if (!state.rows[rowId]) {
+          state.rows[rowId] = { enrolment: "", retained: "", required: "", issued: "", sign: "" };
+        }
+
+        state.rows[rowId][field] = val;
+
+        if (state.autoCalc && (field === "enrolment" || field === "retained")) {
+          const enrVal = state.rows[rowId].enrolment;
+          const retVal = state.rows[rowId].retained;
+
+          if (enrVal === "" && retVal === "") {
+            state.rows[rowId].required = "";
+          } else {
+            const enr = parseFloat(enrVal) || 0;
+            const ret = parseFloat(retVal) || 0;
+            state.rows[rowId].required = String(Math.max(0, enr - ret));
+          }
+
+          const reqInput = document.querySelector(`input[data-row-id="${rowId}"][data-field="required"]`);
+          if (reqInput) reqInput.value = state.rows[rowId].required;
+        }
+
+        updateTotals();
+        saveState();
+      }
+
+      function sumGroups(groups) {
+        const totals = { enrolment: 0, retained: 0, required: 0, issued: 0 };
+        groups.forEach((group) => {
+          group.rows.forEach((r) => {
+            const d = state.rows[r.id] || {};
+            totals.enrolment += parseFloat(d.enrolment) || 0;
+            totals.retained += parseFloat(d.retained) || 0;
+            totals.required += parseFloat(d.required) || 0;
+            totals.issued += parseFloat(d.issued) || 0;
+          });
+        });
+        return totals;
+      }
+
+      function updateTotals() {
+        const p1 = sumGroups(PAGE_1_GROUPS);
+        const p2 = sumGroups(PAGE_2_GROUPS);
+
+        document.getElementById("p1-total-enrolment").textContent = p1.enrolment;
+        document.getElementById("p1-total-retained").textContent = p1.retained;
+        document.getElementById("p1-total-required").textContent = p1.required;
+        document.getElementById("p1-total-issued").textContent = p1.issued;
+
+        document.getElementById("p2-total-enrolment").textContent = p2.enrolment;
+        document.getElementById("p2-total-retained").textContent = p2.retained;
+        document.getElementById("p2-total-required").textContent = p2.required;
+        document.getElementById("p2-total-issued").textContent = p2.issued;
+
+        document.getElementById("grand-total-enrolment").textContent = p1.enrolment + p2.enrolment;
+        document.getElementById("grand-total-retained").textContent = p1.retained + p2.retained;
+        document.getElementById("grand-total-required").textContent = p1.required + p2.required;
+        document.getElementById("grand-total-issued").textContent = p1.issued + p2.issued;
+      }
+
+      function updateAutoCalcUI() {
+        const btn = document.getElementById("btn-auto-calc");
+        const dot = document.getElementById("auto-calc-dot");
+        const label = document.getElementById("auto-calc-state");
+
+        if (state.autoCalc) {
+          label.textContent = "ON";
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          btn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-500/60 bg-emerald-600/20 text-emerald-200 hover:bg-emerald-600/30 transition cursor-pointer flex items-center gap-1.5";
+        } else {
+          label.textContent = "OFF";
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+          btn.className = "px-3 py-2 rounded-lg text-xs font-semibold border border-slate-500/60 bg-slate-700/50 text-slate-300 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5";
+        }
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById("modal-title").textContent = title;        document.getElementById("modal-message").textContent = message;
+        pendingModalAction = onConfirm;
+        const modal = document.getElementById("confirm-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById("confirm-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        pendingModalAction = null;
+      }
+
+      // Bind header inputs
+      document.querySelectorAll("[data-header]").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const key = e.target.getAttribute("data-header");
+          state.header[key] = e.target.value;
+          if (key === "schoolName" || key === "tehsil" || key === "district") {
+            renderStamp();
+          }
+          saveState();
+        });
+      });
+
+      // Bind Official Stamp controls
+      document.getElementById("stamp-designation").addEventListener("change", (e) => {
+        state.stamp.designation = e.target.value;
+        renderStamp();
+        saveState();
+      });
+
+      document.getElementById("stamp-style").addEventListener("change", (e) => {
+        state.stamp.style = e.target.value;
+        renderStamp();
+        saveState();
+      });
+
+      document.getElementById("stamp-color").addEventListener("change", (e) => {
+        state.stamp.color = e.target.value;
+        renderStamp();
+        saveState();
+      });
+
+      document.getElementById("btn-toggle-stamp").addEventListener("click", () => {
+        state.stamp.visible = !state.stamp.visible;
+        renderStamp();
+        saveState();
+      });
+
+      // Auto-Calculate Required toggle
+      document.getElementById("btn-auto-calc").addEventListener("click", () => {
+        state.autoCalc = !state.autoCalc;
+        updateAutoCalcUI();
+        saveState();
+      });
+
+      // Print / Save as PDF button
+      document.getElementById("btn-print").addEventListener("click", () => {
+        try {
+          window.focus();
+          window.print();
+        } catch (err) {
+          console.error("Print failed:", err);
+        }
+      });
+
+      // Download Printable HTML fallback (bakes current input values into the file)
+      document.getElementById("btn-download-html").addEventListener("click", () => {
+        // Sync live input values into DOM attributes before serializing
+        document.querySelectorAll("input").forEach((input) => {
+          input.setAttribute("value", input.value);
+        });
+        document.querySelectorAll("select").forEach((select) => {
+          Array.from(select.options).forEach((opt) => {
+            if (opt.value === select.value) {
+              opt.setAttribute("selected", "selected");
+            } else {
+              opt.removeAttribute("selected");
+            }
+          });
+        });
+
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Books_Demand_Form_Printable.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btn-clear-numbers").addEventListener("click", () => {
+        openConfirmModal(
+          "Clear All Numbers?",
+          "This will erase all numeric entries and signatures across both pages. Your school header info will be kept.",
+          () => {
+            Object.keys(state.rows).forEach((id) => {
+              state.rows[id] = { enrolment: "", retained: "", required: "", issued: "", sign: "" };
+            });
+            renderGroupTable("tbody-page-1", PAGE_1_GROUPS);
+            renderGroupTable("tbody-page-2", PAGE_2_GROUPS);
+            updateTotals();
+            saveState();
+          }
+        );
+      });
+
+      document.getElementById("btn-reset-default").addEventListener("click", () => {
+        openConfirmModal(
+          "Reset to Default Data?",
+          "This will restore the default school information and pre-filled enrolment numbers from the original spreadsheet.",
+          () => {
+            state = buildDefaultState();
+            renderHeader();
+            renderGroupTable("tbody-page-1", PAGE_1_GROUPS);
+            renderGroupTable("tbody-page-2", PAGE_2_GROUPS);
+            updateTotals();
+            updateAutoCalcUI();
+            renderStamp();
+            saveState();
+          }
+        );
+      });
+
+      document.getElementById("modal-cancel").addEventListener("click", closeConfirmModal);
+      document.getElementById("modal-confirm").addEventListener("click", () => {
+        if (typeof pendingModalAction === "function") {
+          pendingModalAction();
+        }
+        closeConfirmModal();
+      });
+
+      // Initialize view
+      renderHeader();
+      renderGroupTable("tbody-page-1", PAGE_1_GROUPS);
+      renderGroupTable("tbody-page-2", PAGE_2_GROUPS);
+      updateTotals();
+      updateAutoCalcUI();
+      renderStamp();
+    })();
+  </script>
+</body>
+</html>
