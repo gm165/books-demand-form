@@ -150,6 +150,14 @@
         break-before: page;
       }
 
+      /* Print only the selected form page when requested */
+      body.print-page-1 #page-2 { display: none !important; }
+      body.print-page-2 #page-1 { display: none !important; }
+      body.print-page-2 #page-2 {
+        page-break-before: auto !important;
+        break-before: auto !important;
+      }
+
       table.form-table thead th,
       .class-cell,
       .totals-row td {
@@ -315,6 +323,16 @@
         >
           Reset to Default Data
         </button>
+
+        <!-- Select which pages to print -->
+        <label for="print-page-select" class="flex items-center gap-1.5 text-xs text-slate-200">
+          Print pages:
+          <select id="print-page-select" class="rounded-lg border border-slate-600 bg-slate-800 px-2 py-2 text-white text-xs focus:outline-none focus:border-blue-500">
+            <option value="all">All pages (1 &amp; 2)</option>
+            <option value="1">Page 1 only</option>
+            <option value="2">Page 2 only</option>
+          </select>
+        </label>
 
         <!-- Print / Save PDF -->
         <button
@@ -1055,14 +1073,21 @@
         saveState();
       });
 
-      // Print / Save as PDF button
+      // Print selected page(s), then restore the full preview after printing
+      const printPageSelect = document.getElementById("print-page-select");
       document.getElementById("btn-print").addEventListener("click", () => {
         try {
+          document.body.classList.remove("print-page-1", "print-page-2");
+          if (printPageSelect.value === "1") document.body.classList.add("print-page-1");
+          if (printPageSelect.value === "2") document.body.classList.add("print-page-2");
           window.focus();
           window.print();
         } catch (err) {
           console.error("Print failed:", err);
         }
+      });
+      window.addEventListener("afterprint", () => {
+        document.body.classList.remove("print-page-1", "print-page-2");
       });
 
       // Download Printable HTML fallback (bakes current input values into the file)
